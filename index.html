@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JejakPikir — Cerita, Artikel & Prosedur</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Navbar -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-10">
+    <div class="max-w-5xl mx-auto px-4 py-4 flex items-center justify-between gap-4">
+      <div>
+        <a href="./" class="text-2xl font-bold tracking-tight text-slate-900">JejakPikir</a>
+        <p class="text-xs text-slate-500">Portal tulisan pribadi: cerita, artikel, dan prosedur</p>
+      </div>
+      <a href="./admin.html" class="text-sm font-medium px-3.5 py-2 rounded-lg bg-slate-900 text-white hover:bg-slate-700 transition">
+        Panel Admin
+      </a>
+    </div>
+  </header>
+
+  <!-- Filter Kategori -->
+  <main class="max-w-5xl mx-auto px-4 py-8 flex-1 w-full">
+    <div class="flex flex-wrap items-center gap-2 mb-8" id="category-filters">
+      <button data-cat="Semua" class="cat-btn px-4 py-1.5 rounded-full text-sm font-medium bg-slate-900 text-white">Semua</button>
+      <button data-cat="Cerita" class="cat-btn px-4 py-1.5 rounded-full text-sm font-medium bg-white border border-slate-300 text-slate-700 hover:bg-slate-100">Cerita</button>
+      <button data-cat="Artikel" class="cat-btn px-4 py-1.5 rounded-full text-sm font-medium bg-white border border-slate-300 text-slate-700 hover:bg-slate-100">Artikel</button>
+      <button data-cat="Prosedur" class="cat-btn px-4 py-1.5 rounded-full text-sm font-medium bg-white border border-slate-300 text-slate-700 hover:bg-slate-100">Prosedur</button>
+    </div>
+
+    <!-- Daftar Tulisan -->
+    <div id="posts-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <p class="text-slate-500 col-span-full">Memuat tulisan...</p>
+    </div>
+  </main>
+
+  <!-- Modal Baca Lengkap -->
+  <div id="reader-modal" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[85vh] overflow-y-auto p-6 shadow-xl">
+      <div class="flex items-start justify-between gap-4 mb-4">
+        <div>
+          <span id="modal-cat" class="inline-block text-xs font-semibold px-2.5 py-1 rounded bg-slate-100 text-slate-700 mb-2"></span>
+          <h2 id="modal-title" class="text-2xl font-bold text-slate-900"></h2>
+          <p id="modal-date" class="text-xs text-slate-400 mt-1"></p>
+        </div>
+        <button id="close-modal" class="text-slate-400 hover:text-slate-700 text-xl font-bold px-2">&times;</button>
+      </div>
+      <img id="modal-cover" src="" alt="" class="w-full h-56 object-cover rounded-xl mb-4 hidden" />
+      <div id="modal-content" class="prose max-w-none text-slate-700 whitespace-pre-line leading-relaxed"></div>
+    </div>
+  </div>
+
+  <footer class="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500">
+    &copy; <span id="year"></span> JejakPikir. Dibangun dengan GitHub Pages & Supabase.
+  </footer>
+
+  <script>
+    const SUPABASE_URL = 'https://ycdjjwmbqhbsraxmnfxm.supabase.co/rest/v1/
+';
+    const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InljZGpqd21icWhic3JheG1uZnhtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4NzY4NTQsImV4cCI6MjExMjQ1Mjg1NH0.JZHjjAEH2o9jqbEjsX31AyrIBxtZd-5K26v5pzBOoV8';
+    const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    let allPosts = [];
+    let activeCategory = 'Semua';
+
+    const grid = document.getElementById('posts-grid');
+    const modal = document.getElementById('reader-modal');
+
+    async function loadPosts() {
+      const { data, error } = await db
+        .from('posts')
+        .select('*')
+        .eq('status', 'published')
+        .order('created_at', { ascending: false });
+
+      if (error) {
+        grid.innerHTML = `<p class="text-red-600 col-span-full">Gagal memuat tulisan: ${error.message}</p>`;
+        return;
+      }
+
+      allPosts = data || [];
+      renderPosts();
+    }
+
+    function renderPosts() {
+      const filtered = activeCategory === 'Semua'
+        ? allPosts
+        : allPosts.filter(p => p.category === activeCategory);
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<p class="text-slate-500 col-span-full">Belum ada tulisan pada kategori ini.</p>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(post => {
+        const dateStr = new Date(post.created_at).toLocaleDateString('id-ID', {
+          day: 'numeric', month: 'short', year: 'numeric'
+        });
+        return `
+          <article class="bg-white border border-slate-200 rounded-2xl p-5 flex flex-col justify-between hover:border-slate-400 transition">
+            <div>
+              ${post.cover_url ? `<img src="${post.cover_url}" alt="${post.title}" class="w-full h-44 object-cover rounded-xl mb-4" />` : ''}
+              <div class="flex items-center justify-between text-xs text-slate-400 mb-2">
+                <span class="font-semibold text-slate-700 bg-slate-100 px-2.5 py-0.5 rounded">${post.category}</span>
+                <span>${dateStr}</span>
+              </div>
+              <h2 class="text-xl font-bold text-slate-900 mb-2">${post.title}</h2>
+              <p class="text-sm text-slate-600 line-clamp-3">${post.excerpt || post.content.slice(0, 140) + '...'}</p>
+            </div>
+            <button onclick="openPost(${post.id})" class="mt-4 text-sm font-semibold text-slate-900 hover:underline self-start">
+              Baca selengkapnya &rarr;
+            </button>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function openPost(id) {
+      const post = allPosts.find(p => p.id === id);
+      if (!post) return;
+      document.getElementById('modal-cat').textContent = post.category;
+      document.getElementById('modal-title').textContent = post.title;
+      document.getElementById('modal-date').textContent = new Date(post.created_at).toLocaleDateString('id-ID', {
+        day: 'numeric', month: 'long', year: 'numeric'
+      });
+      const cover = document.getElementById('modal-cover');
+      if (post.cover_url) {
+        cover.src = post.cover_url;
+        cover.classList.remove('hidden');
+      } else {
+        cover.classList.add('hidden');
+      }
+      document.getElementById('modal-content').textContent = post.content;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    document.getElementById('close-modal').addEventListener('click', () => {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    });
+
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    });
+
+    document.querySelectorAll('.cat-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeCategory = btn.dataset.cat;
+        document.querySelectorAll('.cat-btn').forEach(b => {
+          b.className = 'cat-btn px-4 py-1.5 rounded-full text-sm font-medium bg-white border border-slate-300 text-slate-700 hover:bg-slate-100';
+        });
+        btn.className = 'cat-btn px-4 py-1.5 rounded-full text-sm font-medium bg-slate-900 text-white';
+        renderPosts();
+      });
+    });
+
+    loadPosts();
+  </script>
+</body>
+</html>
