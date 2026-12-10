@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin — JejakPikir</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+
+  <header class="bg-white border-b border-slate-200">
+    <div class="max-w-5xl mx-auto px-4 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <a href="./" class="text-xl font-bold text-slate-900">JejakPikir</a>
+        <span class="text-xs bg-amber-100 text-amber-800 px-2 py-0.5 rounded font-medium">Redaksi</span>
+      </div>
+      <div class="flex items-center gap-3">
+        <a href="./" class="text-sm text-slate-600 hover:text-slate-900">Lihat Situs</a>
+        <button id="logout-btn" class="hidden text-sm px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-100">Keluar</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 py-8">
+
+    <!-- Form Login -->
+    <section id="login-section" class="max-w-md mx-auto bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
+      <h1 class="text-xl font-bold text-slate-900 mb-1">Masuk ke Panel Admin</h1>
+      <p class="text-xs text-slate-500 mb-5">Gunakan akun admin yang sudah dibuat di Supabase.</p>
+      <form id="login-form" class="space-y-4">
+        <div>
+          <label class="block text-sm font-medium mb-1">Email</label>
+          <input type="email" id="login-email" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1">Password</label>
+          <input type="password" id="login-password" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+        </div>
+        <p id="login-error" class="text-xs text-red-600 hidden"></p>
+        <button type="submit" class="w-full bg-slate-900 text-white py-2.5 rounded-lg text-sm font-semibold hover:bg-slate-800">
+          Masuk
+        </button>
+      </form>
+    </section>
+
+    <!-- Dashboard Editor -->
+    <section id="dashboard-section" class="hidden grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <!-- Form Tulis / Edit -->
+      <div class="lg:col-span-2 bg-white border border-slate-200 rounded-2xl p-6">
+        <h2 id="form-title" class="text-lg font-bold text-slate-900 mb-4">Tulis Konten Baru</h2>
+        <form id="post-form" class="space-y-4">
+          <input type="hidden" id="post-id" />
+          <div>
+            <label class="block text-sm font-medium mb-1">Judul</label>
+            <input type="text" id="title" required placeholder="Contoh: Catatan Perjalanan di Lembang" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-medium mb-1">Kategori</label>
+              <select id="category" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                <option value="Cerita">Cerita</option>
+                <option value="Artikel">Artikel</option>
+                <option value="Prosedur">Prosedur</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-sm font-medium mb-1">Status</label>
+              <select id="status" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                <option value="published">Published (Tampil ke Publik)</option>
+                <option value="draft">Draft (Simpan Draf)</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-1">Slug (URL Unik)</label>
+            <input type="text" id="slug" required placeholder="catatan-perjalanan-di-lembang" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-slate-50" />
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-1">URL Gambar Sampul (Opsional)</label>
+            <input type="url" id="cover_url" placeholder="https://..." class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-1">Ringkasan Singkat (Opsional)</label>
+            <input type="text" id="excerpt" placeholder="Ringkasan 1-2 kalimat untuk kartu depan..." class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-1">Isi Tulisan</label>
+            <textarea id="content" rows="8" required placeholder="Tulis cerita, artikel, atau langkah prosedur di sini..." class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"></textarea>
+          </div>
+          <div class="flex items-center gap-3">
+            <button type="submit" class="bg-slate-900 text-white px-5 py-2.5 rounded-lg text-sm font-semibold hover:bg-slate-800">
+              Simpan Tulisan
+            </button>
+            <button type="button" id="reset-btn" class="px-4 py-2.5 rounded-lg border border-slate-300 text-sm hover:bg-slate-50">
+              Batal / Bersihkan
+            </button>
+          </div>
+          <p id="form-msg" class="text-xs font-medium mt-2"></p>
+        </form>
+      </div>
+
+      <!-- Daftar Tulisan Tersimpan -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-6 h-fit">
+        <h2 class="text-lg font-bold text-slate-900 mb-4">Daftar Tulisan</h2>
+        <div id="admin-posts-list" class="space-y-3 text-sm">
+          <p class="text-slate-400">Memuat...</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const SUPABASE_URL = 'https://ycdjjwmbqhbsraxmnfxm.supabase.co/rest/v1/';
+    const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InljZGpqd21icWhic3JheG1uZnhtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4NzY4NTQsImV4cCI6MjExMjQ1Mjg1NH0.JZHjjAEH2o9jqbEjsX31AyrIBxtZd-5K26v5pzBOoV8';
+    const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    const loginSection = document.getElementById('login-section');
+    const dashboardSection = document.getElementById('dashboard-section');
+    const logoutBtn = document.getElementById('logout-btn');
+    const titleInput = document.getElementById('title');
+    const slugInput = document.getElementById('slug');
+
+    titleInput.addEventListener('input', () => {
+      if (!document.getElementById('post-id').value) {
+        slugInput.value = titleInput.value
+          .toLowerCase()
+          .trim()
+          .replace(/[^a-z0-9\s-]/g, '')
+          .replace(/\s+/g, '-') + '-' + Math.floor(Math.random() * 1000);
+      }
+    });
+
+    async function checkSession() {
+      const { data: { session } } = await db.auth.getSession();
+      if (session) {
+        loginSection.classList.add('hidden');
+        dashboardSection.classList.remove('hidden');
+        logoutBtn.classList.remove('hidden');
+        loadAdminPosts();
+      } else {
+        loginSection.classList.remove('hidden');
+        dashboardSection.classList.add('hidden');
+        logoutBtn.classList.add('hidden');
+      }
+    }
+
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById('login-error');
+      errEl.classList.add('hidden');
+
+      const { error } = await db.auth.signInWithPassword({
+        email: document.getElementById('login-email').value,
+        password: document.getElementById('login-password').value
+      });
+
+      if (error) {
+        errEl.textContent = 'Login gagal: ' + error.message;
+        errEl.classList.remove('hidden');
+      } else {
+        checkSession();
+      }
+    });
+
+    logoutBtn.addEventListener('click', async () => {
+      await db.auth.signOut();
+      checkSession();
+    });
+
+    async function loadAdminPosts() {
+      const listEl = document.getElementById('admin-posts-list');
+      const { data, error } = await db
+        .from('posts')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+      if (error) {
+        listEl.innerHTML = `<p class="text-red-600">${error.message}</p>`;
+        return;
+      }
+
+      if (!data.length) {
+        listEl.innerHTML = `<p class="text-slate-400">Belum ada tulisan.</p>`;
+        return;
+      }
+
+      listEl.innerHTML = data.map(post => `
+        <div class="border border-slate-200 rounded-xl p-3">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded ${post.status === 'published' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'}">
+              ${post.status} · ${post.category}
+            </span>
+          </div>
+          <p class="font-semibold text-slate-900 line-clamp-1">${post.title}</p>
+          <div class="flex gap-3 mt-2 text-xs">
+            <button onclick='editPost(${JSON.stringify(post).replace(/'/g, "&#39;")})' class="text-blue-600 hover:underline">Edit</button>
+            <button onclick="deletePost(${post.id})" class="text-red-600 hover:underline">Hapus</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('post-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const msgEl = document.getElementById('form-msg');
+      const id = document.getElementById('post-id').value;
+
+      const payload = {
+        title: titleInput.value.trim(),
+        slug: slugInput.value.trim(),
+        category: document.getElementById('category').value,
+        status: document.getElementById('status').value,
+        cover_url: document.getElementById('cover_url').value.trim() || null,
+        excerpt: document.getElementById('excerpt').value.trim() || null,
+        content: document.getElementById('content').value.trim()
+      };
+
+      const res = id
+        ? await db.from('posts').update(payload).eq('id', id)
+        : await db.from('posts').insert([payload]);
+
+      if (res.error) {
+        msgEl.className = 'text-xs font-medium mt-2 text-red-600';
+        msgEl.textContent = 'Gagal menyimpan: ' + res.error.message;
+      } else {
+        msgEl.className = 'text-xs font-medium mt-2 text-emerald-600';
+        msgEl.textContent = 'Tulisan berhasil disimpan!';
+        resetForm();
+        loadAdminPosts();
+      }
+    });
+
+    function editPost(post) {
+      document.getElementById('form-title').textContent = 'Edit Tulisan';
+      document.getElementById('post-id').value = post.id;
+      titleInput.value = post.title;
+      slugInput.value = post.slug;
+      document.getElementById('category').value = post.category;
+      document.getElementById('status').value = post.status;
+      document.getElementById('cover_url').value = post.cover_url || '';
+      document.getElementById('excerpt').value = post.excerpt || '';
+      document.getElementById('content').value = post.content;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    async function deletePost(id) {
+      if (!confirm('Yakin ingin menghapus tulisan ini?')) return;
+      const { error } = await db.from('posts').delete().eq('id', id);
+      if (!error) loadAdminPosts();
+    }
+
+    function resetForm() {
+      document.getElementById('form-title').textContent = 'Tulis Konten Baru';
+      document.getElementById('post-form').reset();
+      document.getElementById('post-id').value = '';
+    }
+
+    document.getElementById('reset-btn').addEventListener('click', resetForm);
+
+    checkSession();
+  </script>
+</body>
+</html>
