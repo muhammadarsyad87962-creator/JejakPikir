@@ -53,7 +53,7 @@
           <input type="hidden" id="post-id" />
           <div>
             <label class="block text-sm font-medium mb-1">Judul</label>
-            <input type="text" id="title" required placeholder="Contoh: Catatan Perjalanan di Lembang" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+            <input type="text" id="title" required placeholder="Contoh: Cara Membuat Kopi Tubruk yang Pas" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
@@ -74,21 +74,41 @@
           </div>
           <div>
             <label class="block text-sm font-medium mb-1">Slug (URL Unik)</label>
-            <input type="text" id="slug" required placeholder="catatan-perjalanan-di-lembang" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-slate-50" />
+            <input type="text" id="slug" required placeholder="cara-membuat-kopi-tubruk" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-slate-50" />
           </div>
           <div>
-            <label class="block text-sm font-medium mb-1">URL Gambar Sampul (Opsional)</label>
-            <input type="url" id="cover_url" placeholder="https://..." class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+            <label class="block text-sm font-medium mb-1">URL Gambar Sampul Utama (Opsional)</label>
+            <input type="url" id="cover_url" placeholder="https://... (akhiran .jpg / .png / .webp)" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
           </div>
           <div>
             <label class="block text-sm font-medium mb-1">Ringkasan Singkat (Opsional)</label>
             <input type="text" id="excerpt" placeholder="Ringkasan 1-2 kalimat untuk kartu depan..." class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
           </div>
-          <div>
+
+          <!-- Editor Biasa (Cerita & Artikel) -->
+          <div id="standard-editor">
             <label class="block text-sm font-medium mb-1">Isi Tulisan</label>
-            <textarea id="content" rows="8" required placeholder="Tulis cerita, artikel, atau langkah prosedur di sini..." class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"></textarea>
+            <textarea id="content" rows="8" placeholder="Tulis cerita atau artikel di sini..." class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"></textarea>
           </div>
-          <div class="flex items-center gap-3">
+
+          <!-- Editor Khusus Prosedur (Langkah Bernomor + Foto per Langkah) -->
+          <div id="procedure-editor" class="hidden space-y-4">
+            <div>
+              <label class="block text-sm font-medium mb-1">Pengantar Singkat Prosedur (Opsional)</label>
+              <textarea id="proc-intro" rows="2" placeholder="Contoh: Siapkan alat dan bahan berikut sebelum mulai..." class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"></textarea>
+            </div>
+
+            <div class="flex items-center justify-between">
+              <label class="block text-sm font-semibold text-slate-900">Langkah-Langkah Prosedur</label>
+              <button type="button" id="add-step-btn" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-900 text-white hover:bg-slate-700">
+                + Tambah Langkah
+              </button>
+            </div>
+
+            <div id="steps-container" class="space-y-3"></div>
+          </div>
+
+          <div class="flex items-center gap-3 pt-2">
             <button type="submit" class="bg-slate-900 text-white px-5 py-2.5 rounded-lg text-sm font-semibold hover:bg-slate-800">
               Simpan Tulisan
             </button>
@@ -120,6 +140,58 @@
     const logoutBtn = document.getElementById('logout-btn');
     const titleInput = document.getElementById('title');
     const slugInput = document.getElementById('slug');
+    const categorySelect = document.getElementById('category');
+    const standardEditor = document.getElementById('standard-editor');
+    const procedureEditor = document.getElementById('procedure-editor');
+    const stepsContainer = document.getElementById('steps-container');
+
+    function toggleEditorMode() {
+      const isProc = categorySelect.value === 'Prosedur';
+      standardEditor.classList.toggle('hidden', isProc);
+      procedureEditor.classList.toggle('hidden', !isProc);
+      if (isProc && stepsContainer.children.length === 0) {
+        addStepRow();
+      }
+    }
+
+    categorySelect.addEventListener('change', toggleEditorMode);
+
+    function updateStepNumbers() {
+      Array.from(stepsContainer.children).forEach((row, idx) => {
+        row.querySelector('.step-badge').textContent = `Langkah ${idx + 1}`;
+      });
+    }
+
+    function addStepRow(text = '', image = '') {
+      const div = document.createElement('div');
+      div.className = 'step-item border border-slate-200 bg-slate-50 rounded-xl p-3.5 space-y-2.5';
+      div.innerHTML = `
+        <div class="flex items-center justify-between">
+          <span class="step-badge text-xs font-bold px-2.5 py-1 rounded-full bg-slate-900 text-white">Langkah 1</span>
+          <button type="button" class="remove-step text-xs text-red-600 hover:underline">Hapus</button>
+        </div>
+        <div>
+          <textarea rows="2" placeholder="Jelaskan instruksi langkah ini..." class="step-text w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm"></textarea>
+        </div>
+        <div>
+          <input type="url" placeholder="URL Foto Langkah ini (Opsional, contoh: https://.../foto.jpg)" class="step-image w-full bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-xs" />
+        </div>
+      `;
+      div.querySelector('.step-text').value = text;
+      div.querySelector('.step-image').value = image;
+      div.querySelector('.remove-step').addEventListener('click', () => {
+        if (stepsContainer.children.length > 1) {
+          div.remove();
+          updateStepNumbers();
+        } else {
+          alert('Minimal harus ada 1 langkah untuk kategori Prosedur.');
+        }
+      });
+      stepsContainer.appendChild(div);
+      updateStepNumbers();
+    }
+
+    document.getElementById('add-step-btn').addEventListener('click', () => addStepRow());
 
     titleInput.addEventListener('input', () => {
       if (!document.getElementById('post-id').value) {
@@ -205,15 +277,46 @@
       e.preventDefault();
       const msgEl = document.getElementById('form-msg');
       const id = document.getElementById('post-id').value;
+      const category = categorySelect.value;
+
+      let finalContent = '';
+
+      if (category === 'Prosedur') {
+        const steps = Array.from(stepsContainer.querySelectorAll('.step-item'))
+          .map(row => ({
+            text: row.querySelector('.step-text').value.trim(),
+            image: row.querySelector('.step-image').value.trim() || null
+          }))
+          .filter(s => s.text.length > 0);
+
+        if (steps.length === 0) {
+          msgEl.className = 'text-xs font-medium mt-2 text-red-600';
+          msgEl.textContent = 'Isi minimal satu langkah prosedur terlebih dahulu.';
+          return;
+        }
+
+        finalContent = JSON.stringify({
+          type: 'procedure_steps',
+          intro: document.getElementById('proc-intro').value.trim(),
+          steps
+        });
+      } else {
+        finalContent = document.getElementById('content').value.trim();
+        if (!finalContent) {
+          msgEl.className = 'text-xs font-medium mt-2 text-red-600';
+          msgEl.textContent = 'Isi tulisan tidak boleh kosong.';
+          return;
+        }
+      }
 
       const payload = {
         title: titleInput.value.trim(),
         slug: slugInput.value.trim(),
-        category: document.getElementById('category').value,
+        category,
         status: document.getElementById('status').value,
         cover_url: document.getElementById('cover_url').value.trim() || null,
         excerpt: document.getElementById('excerpt').value.trim() || null,
-        content: document.getElementById('content').value.trim()
+        content: finalContent
       };
 
       const res = id
@@ -236,11 +339,30 @@
       document.getElementById('post-id').value = post.id;
       titleInput.value = post.title;
       slugInput.value = post.slug;
-      document.getElementById('category').value = post.category;
+      categorySelect.value = post.category;
       document.getElementById('status').value = post.status;
       document.getElementById('cover_url').value = post.cover_url || '';
       document.getElementById('excerpt').value = post.excerpt || '';
-      document.getElementById('content').value = post.content;
+
+      toggleEditorMode();
+
+      if (post.category === 'Prosedur') {
+        stepsContainer.innerHTML = '';
+        try {
+          const parsed = JSON.parse(post.content);
+          if (parsed && parsed.type === 'procedure_steps') {
+            document.getElementById('proc-intro').value = parsed.intro || '';
+            (parsed.steps || []).forEach(s => addStepRow(s.text, s.image || ''));
+          } else {
+            addStepRow(post.content, '');
+          }
+        } catch {
+          addStepRow(post.content, '');
+        }
+      } else {
+        document.getElementById('content').value = post.content;
+      }
+
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -254,6 +376,8 @@
       document.getElementById('form-title').textContent = 'Tulis Konten Baru';
       document.getElementById('post-form').reset();
       document.getElementById('post-id').value = '';
+      stepsContainer.innerHTML = '';
+      toggleEditorMode();
     }
 
     document.getElementById('reset-btn').addEventListener('click', resetForm);
