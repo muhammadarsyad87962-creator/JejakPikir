@@ -49,7 +49,7 @@
         <button id="close-modal" class="text-slate-400 hover:text-slate-700 text-xl font-bold px-2">&times;</button>
       </div>
       <img id="modal-cover" src="" alt="" class="w-full h-56 object-cover rounded-xl mb-4 hidden" />
-      <div id="modal-content" class="prose max-w-none text-slate-700 whitespace-pre-line leading-relaxed"></div>
+      <div id="modal-content" class="text-slate-700 leading-relaxed"></div>
     </div>
   </div>
 
@@ -69,6 +69,30 @@
 
     const grid = document.getElementById('posts-grid');
     const modal = document.getElementById('reader-modal');
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function getPreviewText(post) {
+      if (post.excerpt) return post.excerpt;
+      if (post.category === 'Prosedur') {
+        try {
+          const parsed = JSON.parse(post.content);
+          if (parsed && parsed.type === 'procedure_steps') {
+            if (parsed.intro) return parsed.intro;
+            if (parsed.steps && parsed.steps.length) {
+              return `${parsed.steps.length} langkah panduan · ${parsed.steps[0].text}`;
+            }
+          }
+        } catch {}
+      }
+      return post.content.slice(0, 140) + '...';
+    }
 
     async function loadPosts() {
       const { data, error } = await db
@@ -100,19 +124,23 @@
         const dateStr = new Date(post.created_at).toLocaleDateString('id-ID', {
           day: 'numeric', month: 'short', year: 'numeric'
         });
+        const badgeStyle = post.category === 'Prosedur'
+          ? 'bg-amber-100 text-amber-800'
+          : 'bg-slate-100 text-slate-700';
+
         return `
           <article class="bg-white border border-slate-200 rounded-2xl p-5 flex flex-col justify-between hover:border-slate-400 transition">
             <div>
-              ${post.cover_url ? `<img src="${post.cover_url}" alt="${post.title}" class="w-full h-44 object-cover rounded-xl mb-4" />` : ''}
+              ${post.cover_url ? `<img src="${escapeHtml(post.cover_url)}" alt="${escapeHtml(post.title)}" class="w-full h-44 object-cover rounded-xl mb-4" />` : ''}
               <div class="flex items-center justify-between text-xs text-slate-400 mb-2">
-                <span class="font-semibold text-slate-700 bg-slate-100 px-2.5 py-0.5 rounded">${post.category}</span>
+                <span class="font-semibold px-2.5 py-0.5 rounded ${badgeStyle}">${escapeHtml(post.category)}</span>
                 <span>${dateStr}</span>
               </div>
-              <h2 class="text-xl font-bold text-slate-900 mb-2">${post.title}</h2>
-              <p class="text-sm text-slate-600 line-clamp-3">${post.excerpt || post.content.slice(0, 140) + '...'}</p>
+              <h2 class="text-xl font-bold text-slate-900 mb-2">${escapeHtml(post.title)}</h2>
+              <p class="text-sm text-slate-600 line-clamp-3">${escapeHtml(getPreviewText(post))}</p>
             </div>
             <button onclick="openPost(${post.id})" class="mt-4 text-sm font-semibold text-slate-900 hover:underline self-start">
-              Baca selengkapnya &rarr;
+              ${post.category === 'Prosedur' ? 'Lihat langkah-langkah' : 'Baca selengkapnya'} &rarr;
             </button>
           </article>
         `;
@@ -127,6 +155,7 @@
       document.getElementById('modal-date').textContent = new Date(post.created_at).toLocaleDateString('id-ID', {
         day: 'numeric', month: 'long', year: 'numeric'
       });
+
       const cover = document.getElementById('modal-cover');
       if (post.cover_url) {
         cover.src = post.cover_url;
@@ -134,7 +163,38 @@
       } else {
         cover.classList.add('hidden');
       }
-      document.getElementById('modal-content').textContent = post.content;
+
+      const contentEl = document.getElementById('modal-content');
+
+      if (post.category === 'Prosedur') {
+        try {
+          const parsed = JSON.parse(post.content);
+          if (parsed && parsed.type === 'procedure_steps') {
+            const introHtml = parsed.intro
+              ? `<p class="text-sm text-slate-600 bg-slate-50 border border-slate-200 rounded-xl p-3.5 mb-5 whitespace-pre-line">${escapeHtml(parsed.intro)}</p>`
+              : '';
+
+            const stepsHtml = (parsed.steps || []).map((step, index) => `
+              <li class="relative pl-10 pb-6 last:pb-0 border-l-2 border-slate-200 last:border-transparent ml-3.5">
+                <span class="absolute -left-[15px] top-0 w-7 h-7 rounded-full bg-slate-900 text-white text-xs font-bold flex items-center justify-center shadow-sm">
+                  ${index + 1}
+                </span>
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+                  <p class="text-slate-800 whitespace-pre-line">${escapeHtml(step.text)}</p>
+                  ${step.image ? `<img src="${escapeHtml(step.image)}" alt="Langkah ${index + 1}" class="mt-3 w-full max-h-72 object-cover rounded-lg border border-slate-200" />` : ''}
+                </div>
+              </li>
+            `).join('');
+
+            contentEl.innerHTML = `${introHtml}<ol class="mt-2">${stepsHtml}</ol>`;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            return;
+          }
+        } catch {}
+      }
+
+      contentEl.innerHTML = `<div class="whitespace-pre-line">${escapeHtml(post.content)}</div>`;
       modal.classList.remove('hidden');
       modal.classList.add('flex');
     }
