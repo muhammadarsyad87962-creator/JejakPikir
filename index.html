@@ -4,19 +4,42 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>JejakPikir — Cerita, Artikel & Prosedur</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,600;6..72,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            serif: ['"Newsreader"', 'serif'],
+          },
+          colors: {
+            granite: '#3C493F',
+            olive: '#7E8D85',
+            ash: '#B3BFB8',
+            mint: '#F0F7F4',
+            paprika: '#DC602E',
+            paprikaDark: '#b84b1f',
+          }
+        }
+      }
+    }
+  </script>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+<body class="bg-mint text-granite min-h-screen flex flex-col antialiased">
 
   <!-- Navbar -->
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-10">
+  <header class="bg-white/95 backdrop-blur border-b border-ash/70 sticky top-0 z-10">
     <div class="max-w-5xl mx-auto px-4 py-4 flex items-center justify-between gap-4">
       <div>
-        <a href="./" class="text-2xl font-bold tracking-tight text-slate-900">JejakPikir</a>
-        <p class="text-xs text-slate-500">Portal tulisan pribadi: cerita, artikel, dan prosedur</p>
+        <a href="./" class="font-serif text-2xl sm:text-3xl font-bold tracking-tight text-granite">JejakPikir</a>
+        <p class="text-xs text-olive">Portal tulisan pribadi: cerita, artikel, dan prosedur</p>
       </div>
-      <a href="./admin.html" class="text-sm font-medium px-3.5 py-2 rounded-lg bg-slate-900 text-white hover:bg-slate-700 transition">
+      <a href="./admin.html" class="text-sm font-semibold px-4 py-2 rounded-xl bg-granite text-mint hover:bg-paprika transition shadow-sm">
         Panel Admin
       </a>
     </div>
@@ -25,35 +48,35 @@
   <!-- Filter Kategori -->
   <main class="max-w-5xl mx-auto px-4 py-8 flex-1 w-full">
     <div class="flex flex-wrap items-center gap-2 mb-8" id="category-filters">
-      <button data-cat="Semua" class="cat-btn px-4 py-1.5 rounded-full text-sm font-medium bg-slate-900 text-white">Semua</button>
-      <button data-cat="Cerita" class="cat-btn px-4 py-1.5 rounded-full text-sm font-medium bg-white border border-slate-300 text-slate-700 hover:bg-slate-100">Cerita</button>
-      <button data-cat="Artikel" class="cat-btn px-4 py-1.5 rounded-full text-sm font-medium bg-white border border-slate-300 text-slate-700 hover:bg-slate-100">Artikel</button>
-      <button data-cat="Prosedur" class="cat-btn px-4 py-1.5 rounded-full text-sm font-medium bg-white border border-slate-300 text-slate-700 hover:bg-slate-100">Prosedur</button>
+      <button data-cat="Semua" class="cat-btn px-4 py-1.5 rounded-full text-sm font-semibold bg-paprika text-white shadow-sm">Semua</button>
+      <button data-cat="Cerita" class="cat-btn px-4 py-1.5 rounded-full text-sm font-medium bg-white border border-ash text-granite hover:border-granite transition">Cerita</button>
+      <button data-cat="Artikel" class="cat-btn px-4 py-1.5 rounded-full text-sm font-medium bg-white border border-ash text-granite hover:border-granite transition">Artikel</button>
+      <button data-cat="Prosedur" class="cat-btn px-4 py-1.5 rounded-full text-sm font-medium bg-white border border-ash text-granite hover:border-granite transition">Prosedur</button>
     </div>
 
     <!-- Daftar Tulisan -->
     <div id="posts-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6">
-      <p class="text-slate-500 col-span-full">Memuat tulisan...</p>
+      <p class="text-olive col-span-full">Memuat tulisan...</p>
     </div>
   </main>
 
   <!-- Modal Baca Lengkap -->
-  <div id="reader-modal" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-50">
-    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[85vh] overflow-y-auto p-6 shadow-xl">
+  <div id="reader-modal" class="fixed inset-0 bg-granite/60 backdrop-blur-[2px] hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[86vh] overflow-y-auto p-6 sm:p-7 shadow-2xl border border-ash">
       <div class="flex items-start justify-between gap-4 mb-4">
         <div>
-          <span id="modal-cat" class="inline-block text-xs font-semibold px-2.5 py-1 rounded bg-slate-100 text-slate-700 mb-2"></span>
-          <h2 id="modal-title" class="text-2xl font-bold text-slate-900"></h2>
-          <p id="modal-date" class="text-xs text-slate-400 mt-1"></p>
+          <span id="modal-cat" class="inline-block text-xs font-semibold px-2.5 py-1 rounded-md bg-mint text-granite mb-2"></span>
+          <h2 id="modal-title" class="font-serif text-2xl sm:text-3xl font-bold text-granite leading-snug"></h2>
+          <p id="modal-date" class="text-xs text-olive mt-1.5"></p>
         </div>
-        <button id="close-modal" class="text-slate-400 hover:text-slate-700 text-xl font-bold px-2">&times;</button>
+        <button id="close-modal" class="text-olive hover:text-granite text-2xl leading-none px-2 py-1 rounded-lg hover:bg-mint transition">&times;</button>
       </div>
-      <img id="modal-cover" src="" alt="" class="w-full h-56 object-cover rounded-xl mb-4 hidden" />
-      <div id="modal-content" class="text-slate-700 leading-relaxed"></div>
+      <img id="modal-cover" src="" alt="" class="w-full h-56 object-cover rounded-xl mb-5 hidden border border-ash/60" />
+      <div id="modal-content" class="text-granite/90 leading-relaxed"></div>
     </div>
   </div>
 
-  <footer class="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500">
+  <footer class="bg-white border-t border-ash/70 py-6 text-center text-xs text-olive">
     &copy; <span id="year"></span> JejakPikir. Dibangun dengan GitHub Pages & Supabase.
   </footer>
 
@@ -102,7 +125,7 @@
         .order('created_at', { ascending: false });
 
       if (error) {
-        grid.innerHTML = `<p class="text-red-600 col-span-full">Gagal memuat tulisan: ${error.message}</p>`;
+        grid.innerHTML = `<p class="text-paprikaDark col-span-full">Gagal memuat tulisan: ${error.message}</p>`;
         return;
       }
 
@@ -116,7 +139,7 @@
         : allPosts.filter(p => p.category === activeCategory);
 
       if (filtered.length === 0) {
-        grid.innerHTML = `<p class="text-slate-500 col-span-full">Belum ada tulisan pada kategori ini.</p>`;
+        grid.innerHTML = `<p class="text-olive col-span-full">Belum ada tulisan pada kategori ini.</p>`;
         return;
       }
 
@@ -125,21 +148,23 @@
           day: 'numeric', month: 'short', year: 'numeric'
         });
         const badgeStyle = post.category === 'Prosedur'
-          ? 'bg-amber-100 text-amber-800'
-          : 'bg-slate-100 text-slate-700';
+          ? 'bg-paprika/15 text-paprikaDark'
+          : post.category === 'Artikel'
+            ? 'bg-granite/15 text-granite'
+            : 'bg-mint text-granite';
 
         return `
-          <article class="bg-white border border-slate-200 rounded-2xl p-5 flex flex-col justify-between hover:border-slate-400 transition">
+          <article class="bg-white border border-ash/80 rounded-2xl p-5 flex flex-col justify-between hover:border-granite hover:shadow-md transition">
             <div>
-              ${post.cover_url ? `<img src="${escapeHtml(post.cover_url)}" alt="${escapeHtml(post.title)}" class="w-full h-44 object-cover rounded-xl mb-4" />` : ''}
-              <div class="flex items-center justify-between text-xs text-slate-400 mb-2">
-                <span class="font-semibold px-2.5 py-0.5 rounded ${badgeStyle}">${escapeHtml(post.category)}</span>
+              ${post.cover_url ? `<img src="${escapeHtml(post.cover_url)}" alt="${escapeHtml(post.title)}" class="w-full h-44 object-cover rounded-xl mb-4 border border-ash/50" />` : ''}
+              <div class="flex items-center justify-between text-xs text-olive mb-2.5">
+                <span class="font-semibold px-2.5 py-0.5 rounded-md ${badgeStyle}">${escapeHtml(post.category)}</span>
                 <span>${dateStr}</span>
               </div>
-              <h2 class="text-xl font-bold text-slate-900 mb-2">${escapeHtml(post.title)}</h2>
-              <p class="text-sm text-slate-600 line-clamp-3">${escapeHtml(getPreviewText(post))}</p>
+              <h2 class="font-serif text-xl sm:text-2xl font-bold text-granite mb-2 leading-snug">${escapeHtml(post.title)}</h2>
+              <p class="text-sm text-granite/80 line-clamp-3 leading-relaxed">${escapeHtml(getPreviewText(post))}</p>
             </div>
-            <button onclick="openPost(${post.id})" class="mt-4 text-sm font-semibold text-slate-900 hover:underline self-start">
+            <button onclick="openPost(${post.id})" class="mt-5 text-sm font-semibold text-paprika hover:text-paprikaDark hover:underline self-start transition">
               ${post.category === 'Prosedur' ? 'Lihat langkah-langkah' : 'Baca selengkapnya'} &rarr;
             </button>
           </article>
@@ -171,17 +196,17 @@
           const parsed = JSON.parse(post.content);
           if (parsed && parsed.type === 'procedure_steps') {
             const introHtml = parsed.intro
-              ? `<p class="text-sm text-slate-600 bg-slate-50 border border-slate-200 rounded-xl p-3.5 mb-5 whitespace-pre-line">${escapeHtml(parsed.intro)}</p>`
+              ? `<p class="text-sm text-granite bg-mint border border-ash/70 rounded-xl p-4 mb-5 whitespace-pre-line">${escapeHtml(parsed.intro)}</p>`
               : '';
 
             const stepsHtml = (parsed.steps || []).map((step, index) => `
-              <li class="relative pl-10 pb-6 last:pb-0 border-l-2 border-slate-200 last:border-transparent ml-3.5">
-                <span class="absolute -left-[15px] top-0 w-7 h-7 rounded-full bg-slate-900 text-white text-xs font-bold flex items-center justify-center shadow-sm">
+              <li class="relative pl-10 pb-6 last:pb-0 border-l-2 border-ash ml-3.5">
+                <span class="absolute -left-[15px] top-0 w-7 h-7 rounded-full bg-paprika text-white text-xs font-bold flex items-center justify-center shadow-sm">
                   ${index + 1}
                 </span>
-                <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
-                  <p class="text-slate-800 whitespace-pre-line">${escapeHtml(step.text)}</p>
-                  ${step.image ? `<img src="${escapeHtml(step.image)}" alt="Langkah ${index + 1}" class="mt-3 w-full max-h-72 object-cover rounded-lg border border-slate-200" />` : ''}
+                <div class="bg-mint/70 border border-ash/70 rounded-xl p-4">
+                  <p class="text-granite whitespace-pre-line">${escapeHtml(step.text)}</p>
+                  ${step.image ? `<img src="${escapeHtml(step.image)}" alt="Langkah ${index + 1}" class="mt-3 w-full max-h-72 object-cover rounded-lg border border-ash/70" />` : ''}
                 </div>
               </li>
             `).join('');
@@ -215,9 +240,9 @@
       btn.addEventListener('click', () => {
         activeCategory = btn.dataset.cat;
         document.querySelectorAll('.cat-btn').forEach(b => {
-          b.className = 'cat-btn px-4 py-1.5 rounded-full text-sm font-medium bg-white border border-slate-300 text-slate-700 hover:bg-slate-100';
+          b.className = 'cat-btn px-4 py-1.5 rounded-full text-sm font-medium bg-white border border-ash text-granite hover:border-granite transition';
         });
-        btn.className = 'cat-btn px-4 py-1.5 rounded-full text-sm font-medium bg-slate-900 text-white';
+        btn.className = 'cat-btn px-4 py-1.5 rounded-full text-sm font-semibold bg-paprika text-white shadow-sm';
         renderPosts();
       });
     });
