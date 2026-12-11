@@ -4,20 +4,44 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Admin — JejakPikir</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23DC602E'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23F0F7F4' font-family='Georgia,serif' font-size='34' font-weight='bold'%3EJ%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,600;6..72,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            serif: ['"Newsreader"', 'serif'],
+          },
+          colors: {
+            granite: '#3C493F',
+            olive: '#7E8D85',
+            ash: '#B3BFB8',
+            mint: '#F0F7F4',
+            paprika: '#DC602E',
+            paprikaDark: '#b84b1f',
+          }
+        }
+      }
+    }
+  </script>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen">
+<body class="bg-mint text-granite min-h-screen antialiased">
 
-  <header class="bg-white border-b border-slate-200">
+  <header class="bg-white/95 backdrop-blur border-b border-ash/70 sticky top-0 z-10">
     <div class="max-w-5xl mx-auto px-4 py-4 flex items-center justify-between">
       <div class="flex items-center gap-3">
-        <a href="./" class="text-xl font-bold text-slate-900">JejakPikir</a>
-        <span class="text-xs bg-amber-100 text-amber-800 px-2 py-0.5 rounded font-medium">Redaksi</span>
+        <a href="./" class="font-serif text-2xl font-bold tracking-tight text-granite">JejakPikir</a>
+        <span class="text-xs bg-paprika/15 text-paprikaDark px-2.5 py-0.5 rounded-md font-semibold">Redaksi</span>
       </div>
       <div class="flex items-center gap-3">
-        <a href="./" class="text-sm text-slate-600 hover:text-slate-900">Lihat Situs</a>
-        <button id="logout-btn" class="hidden text-sm px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-100">Keluar</button>
+        <a href="./" class="text-sm font-medium text-olive hover:text-granite transition">Lihat Situs</a>
+        <button id="logout-btn" class="hidden text-sm font-medium px-3.5 py-1.5 rounded-xl border border-ash text-granite hover:border-granite hover:bg-mint transition">Keluar</button>
       </div>
     </div>
   </header>
@@ -25,20 +49,20 @@
   <main class="max-w-5xl mx-auto px-4 py-8">
 
     <!-- Form Login -->
-    <section id="login-section" class="max-w-md mx-auto bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
-      <h1 class="text-xl font-bold text-slate-900 mb-1">Masuk ke Panel Admin</h1>
-      <p class="text-xs text-slate-500 mb-5">Gunakan akun admin yang sudah dibuat di Supabase.</p>
+    <section id="login-section" class="max-w-md mx-auto bg-white border border-ash/80 rounded-2xl p-6 sm:p-7 shadow-sm">
+      <h1 class="font-serif text-2xl font-bold text-granite mb-1">Masuk ke Panel Admin</h1>
+      <p class="text-xs text-olive mb-5">Gunakan akun admin yang sudah dibuat di Supabase.</p>
       <form id="login-form" class="space-y-4">
         <div>
-          <label class="block text-sm font-medium mb-1">Email</label>
-          <input type="email" id="login-email" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+          <label class="block text-sm font-medium text-granite mb-1">Email</label>
+          <input type="email" id="login-email" required class="w-full border border-ash rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:border-granite" />
         </div>
         <div>
-          <label class="block text-sm font-medium mb-1">Password</label>
-          <input type="password" id="login-password" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+          <label class="block text-sm font-medium text-granite mb-1">Password</label>
+          <input type="password" id="login-password" required class="w-full border border-ash rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:border-granite" />
         </div>
-        <p id="login-error" class="text-xs text-red-600 hidden"></p>
-        <button type="submit" class="w-full bg-slate-900 text-white py-2.5 rounded-lg text-sm font-semibold hover:bg-slate-800">
+        <p id="login-error" class="text-xs text-paprikaDark font-medium hidden"></p>
+        <button type="submit" class="w-full bg-granite text-mint py-2.5 rounded-xl text-sm font-semibold hover:bg-paprika transition shadow-sm">
           Masuk
         </button>
       </form>
@@ -47,60 +71,60 @@
     <!-- Dashboard Editor -->
     <section id="dashboard-section" class="hidden grid grid-cols-1 lg:grid-cols-3 gap-8">
       <!-- Form Tulis / Edit -->
-      <div class="lg:col-span-2 bg-white border border-slate-200 rounded-2xl p-6">
-        <h2 id="form-title" class="text-lg font-bold text-slate-900 mb-4">Tulis Konten Baru</h2>
+      <div class="lg:col-span-2 bg-white border border-ash/80 rounded-2xl p-6 shadow-sm">
+        <h2 id="form-title" class="font-serif text-2xl font-bold text-granite mb-4">Tulis Konten Baru</h2>
         <form id="post-form" class="space-y-4">
           <input type="hidden" id="post-id" />
           <div>
-            <label class="block text-sm font-medium mb-1">Judul</label>
-            <input type="text" id="title" required placeholder="Contoh: Cara Membuat Kopi Tubruk yang Pas" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+            <label class="block text-sm font-medium text-granite mb-1">Judul</label>
+            <input type="text" id="title" required placeholder="Contoh: Cara Membuat Kopi Tubruk yang Pas" class="w-full border border-ash rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:border-granite" />
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label class="block text-sm font-medium mb-1">Kategori</label>
-              <select id="category" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+              <label class="block text-sm font-medium text-granite mb-1">Kategori</label>
+              <select id="category" class="w-full border border-ash rounded-xl px-3.5 py-2 text-sm bg-white focus:outline-none focus:border-granite">
                 <option value="Cerita">Cerita</option>
                 <option value="Artikel">Artikel</option>
                 <option value="Prosedur">Prosedur</option>
               </select>
             </div>
             <div>
-              <label class="block text-sm font-medium mb-1">Status</label>
-              <select id="status" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+              <label class="block text-sm font-medium text-granite mb-1">Status</label>
+              <select id="status" class="w-full border border-ash rounded-xl px-3.5 py-2 text-sm bg-white focus:outline-none focus:border-granite">
                 <option value="published">Published (Tampil ke Publik)</option>
                 <option value="draft">Draft (Simpan Draf)</option>
               </select>
             </div>
           </div>
           <div>
-            <label class="block text-sm font-medium mb-1">Slug (URL Unik)</label>
-            <input type="text" id="slug" required placeholder="cara-membuat-kopi-tubruk" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-slate-50" />
+            <label class="block text-sm font-medium text-granite mb-1">Slug (URL Unik)</label>
+            <input type="text" id="slug" required placeholder="cara-membuat-kopi-tubruk" class="w-full border border-ash rounded-xl px-3.5 py-2 text-sm bg-mint/70 text-granite/90 focus:outline-none focus:border-granite" />
           </div>
           <div>
-            <label class="block text-sm font-medium mb-1">URL Gambar Sampul Utama (Opsional)</label>
-            <input type="url" id="cover_url" placeholder="https://... (akhiran .jpg / .png / .webp)" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+            <label class="block text-sm font-medium text-granite mb-1">URL Gambar Sampul Utama (Opsional)</label>
+            <input type="url" id="cover_url" placeholder="https://... (akhiran .jpg / .png / .webp)" class="w-full border border-ash rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:border-granite" />
           </div>
           <div>
-            <label class="block text-sm font-medium mb-1">Ringkasan Singkat (Opsional)</label>
-            <input type="text" id="excerpt" placeholder="Ringkasan 1-2 kalimat untuk kartu depan..." class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+            <label class="block text-sm font-medium text-granite mb-1">Ringkasan Singkat (Opsional)</label>
+            <input type="text" id="excerpt" placeholder="Ringkasan 1-2 kalimat untuk kartu depan..." class="w-full border border-ash rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:border-granite" />
           </div>
 
           <!-- Editor Biasa (Cerita & Artikel) -->
           <div id="standard-editor">
-            <label class="block text-sm font-medium mb-1">Isi Tulisan</label>
-            <textarea id="content" rows="8" placeholder="Tulis cerita atau artikel di sini..." class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"></textarea>
+            <label class="block text-sm font-medium text-granite mb-1">Isi Tulisan</label>
+            <textarea id="content" rows="8" placeholder="Tulis cerita atau artikel di sini..." class="w-full border border-ash rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:border-granite"></textarea>
           </div>
 
           <!-- Editor Khusus Prosedur (Langkah Bernomor + Foto per Langkah) -->
           <div id="procedure-editor" class="hidden space-y-4">
             <div>
-              <label class="block text-sm font-medium mb-1">Pengantar Singkat Prosedur (Opsional)</label>
-              <textarea id="proc-intro" rows="2" placeholder="Contoh: Siapkan alat dan bahan berikut sebelum mulai..." class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"></textarea>
+              <label class="block text-sm font-medium text-granite mb-1">Pengantar Singkat Prosedur (Opsional)</label>
+              <textarea id="proc-intro" rows="2" placeholder="Contoh: Siapkan alat dan bahan berikut sebelum mulai..." class="w-full border border-ash rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:border-granite"></textarea>
             </div>
 
             <div class="flex items-center justify-between">
-              <label class="block text-sm font-semibold text-slate-900">Langkah-Langkah Prosedur</label>
-              <button type="button" id="add-step-btn" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-900 text-white hover:bg-slate-700">
+              <label class="block text-sm font-semibold text-granite">Langkah-Langkah Prosedur</label>
+              <button type="button" id="add-step-btn" class="text-xs font-semibold px-3.5 py-1.5 rounded-xl bg-paprika text-white hover:bg-paprikaDark transition shadow-sm">
                 + Tambah Langkah
               </button>
             </div>
@@ -109,10 +133,10 @@
           </div>
 
           <div class="flex items-center gap-3 pt-2">
-            <button type="submit" class="bg-slate-900 text-white px-5 py-2.5 rounded-lg text-sm font-semibold hover:bg-slate-800">
+            <button type="submit" class="bg-granite text-mint px-5 py-2.5 rounded-xl text-sm font-semibold hover:bg-paprika transition shadow-sm">
               Simpan Tulisan
             </button>
-            <button type="button" id="reset-btn" class="px-4 py-2.5 rounded-lg border border-slate-300 text-sm hover:bg-slate-50">
+            <button type="button" id="reset-btn" class="px-4 py-2.5 rounded-xl border border-ash text-sm font-medium text-granite hover:border-granite hover:bg-mint transition">
               Batal / Bersihkan
             </button>
           </div>
@@ -121,18 +145,18 @@
       </div>
 
       <!-- Daftar Tulisan Tersimpan -->
-      <div class="bg-white border border-slate-200 rounded-2xl p-6 h-fit">
-        <h2 class="text-lg font-bold text-slate-900 mb-4">Daftar Tulisan</h2>
+      <div class="bg-white border border-ash/80 rounded-2xl p-6 h-fit shadow-sm">
+        <h2 class="font-serif text-xl font-bold text-granite mb-4">Daftar Tulisan</h2>
         <div id="admin-posts-list" class="space-y-3 text-sm">
-          <p class="text-slate-400">Memuat...</p>
+          <p class="text-olive">Memuat...</p>
         </div>
       </div>
     </section>
   </main>
 
   <script>
-    const SUPABASE_URL = 'https://ycdjjwmbqhbsraxmnfxm.supabase.co';
-    const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InljZGpqd21icWhic3JheG1uZnhtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4NzY4NTQsImV4cCI6MjExMjQ1Mjg1NH0.JZHjjAEH2o9jqbEjsX31AyrIBxtZd-5K26v5pzBOoV8';
+    const SUPABASE_URL = 'GANTI_PROJECT_URL';
+    const SUPABASE_KEY = 'GANTI_PUBLIC_KEY';
     const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     const loginSection = document.getElementById('login-section');
@@ -164,17 +188,17 @@
 
     function addStepRow(text = '', image = '') {
       const div = document.createElement('div');
-      div.className = 'step-item border border-slate-200 bg-slate-50 rounded-xl p-3.5 space-y-2.5';
+      div.className = 'step-item border border-ash/80 bg-mint/70 rounded-xl p-3.5 space-y-2.5';
       div.innerHTML = `
         <div class="flex items-center justify-between">
-          <span class="step-badge text-xs font-bold px-2.5 py-1 rounded-full bg-slate-900 text-white">Langkah 1</span>
-          <button type="button" class="remove-step text-xs text-red-600 hover:underline">Hapus</button>
+          <span class="step-badge text-xs font-bold px-2.5 py-1 rounded-full bg-paprika text-white">Langkah 1</span>
+          <button type="button" class="remove-step text-xs font-medium text-paprikaDark hover:underline">Hapus</button>
         </div>
         <div>
-          <textarea rows="2" placeholder="Jelaskan instruksi langkah ini..." class="step-text w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm"></textarea>
+          <textarea rows="2" placeholder="Jelaskan instruksi langkah ini..." class="step-text w-full bg-white border border-ash rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-granite"></textarea>
         </div>
         <div>
-          <input type="url" placeholder="URL Foto Langkah ini (Opsional, contoh: https://.../foto.jpg)" class="step-image w-full bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-xs" />
+          <input type="url" placeholder="URL Foto Langkah ini (Opsional, contoh: https://.../foto.jpg)" class="step-image w-full bg-white border border-ash rounded-lg px-3 py-1.5 text-xs focus:outline-none focus:border-granite" />
         </div>
       `;
       div.querySelector('.step-text').value = text;
@@ -248,26 +272,26 @@
         .order('created_at', { ascending: false });
 
       if (error) {
-        listEl.innerHTML = `<p class="text-red-600">${error.message}</p>`;
+        listEl.innerHTML = `<p class="text-paprikaDark">${error.message}</p>`;
         return;
       }
 
       if (!data.length) {
-        listEl.innerHTML = `<p class="text-slate-400">Belum ada tulisan.</p>`;
+        listEl.innerHTML = `<p class="text-olive">Belum ada tulisan.</p>`;
         return;
       }
 
       listEl.innerHTML = data.map(post => `
-        <div class="border border-slate-200 rounded-xl p-3">
+        <div class="border border-ash/80 bg-mint/40 rounded-xl p-3 hover:border-granite transition">
           <div class="flex items-center justify-between gap-2 mb-1">
-            <span class="text-[11px] font-semibold px-2 py-0.5 rounded ${post.status === 'published' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'}">
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md ${post.status === 'published' ? 'bg-granite/15 text-granite' : 'bg-ash/40 text-granite/80'}">
               ${post.status} · ${post.category}
             </span>
           </div>
-          <p class="font-semibold text-slate-900 line-clamp-1">${post.title}</p>
-          <div class="flex gap-3 mt-2 text-xs">
-            <button onclick='editPost(${JSON.stringify(post).replace(/'/g, "&#39;")})' class="text-blue-600 hover:underline">Edit</button>
-            <button onclick="deletePost(${post.id})" class="text-red-600 hover:underline">Hapus</button>
+          <p class="font-semibold text-granite line-clamp-1">${post.title}</p>
+          <div class="flex gap-3 mt-2 text-xs font-medium">
+            <button onclick='editPost(${JSON.stringify(post).replace(/'/g, "&#39;")})' class="text-granite hover:text-paprika hover:underline">Edit</button>
+            <button onclick="deletePost(${post.id})" class="text-paprikaDark hover:underline">Hapus</button>
           </div>
         </div>
       `).join('');
@@ -290,7 +314,7 @@
           .filter(s => s.text.length > 0);
 
         if (steps.length === 0) {
-          msgEl.className = 'text-xs font-medium mt-2 text-red-600';
+          msgEl.className = 'text-xs font-medium mt-2 text-paprikaDark';
           msgEl.textContent = 'Isi minimal satu langkah prosedur terlebih dahulu.';
           return;
         }
@@ -303,7 +327,7 @@
       } else {
         finalContent = document.getElementById('content').value.trim();
         if (!finalContent) {
-          msgEl.className = 'text-xs font-medium mt-2 text-red-600';
+          msgEl.className = 'text-xs font-medium mt-2 text-paprikaDark';
           msgEl.textContent = 'Isi tulisan tidak boleh kosong.';
           return;
         }
@@ -324,10 +348,10 @@
         : await db.from('posts').insert([payload]);
 
       if (res.error) {
-        msgEl.className = 'text-xs font-medium mt-2 text-red-600';
+        msgEl.className = 'text-xs font-medium mt-2 text-paprikaDark';
         msgEl.textContent = 'Gagal menyimpan: ' + res.error.message;
       } else {
-        msgEl.className = 'text-xs font-medium mt-2 text-emerald-600';
+        msgEl.className = 'text-xs font-medium mt-2 text-granite';
         msgEl.textContent = 'Tulisan berhasil disimpan!';
         resetForm();
         loadAdminPosts();
