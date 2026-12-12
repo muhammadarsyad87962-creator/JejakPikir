@@ -362,12 +362,12 @@ const { data: madingPosts, error } = await supabase
   .select('*')
   .gte('created_at', sevenDaysAgo)
   .order('created_at', { ascending: false });
-      const { data, error } = await db
+      const { data, error: skibidierror } = await db
         .from('posts')
         .select('*')
         .order('created_at', { ascending: false });
 
-      if (error) {
+      if (skibidierror) {
         listEl.innerHTML = `<p class="text-paprikaDark">${error.message}</p>`;
         return;
       }
