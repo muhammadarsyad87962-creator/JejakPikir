@@ -33,7 +33,7 @@
   const container = document.getElementById('admin-mading-list');
   if (!container) return;
 
-  const { data: posts, error } = await supabaseClient
+  const { data: posts, error } = await supabase
     .from('mading_posts')
     .select('*, mading_comments(*)')
     .order('created_at', { ascending: false });
