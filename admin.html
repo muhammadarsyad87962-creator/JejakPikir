@@ -357,8 +357,8 @@ async function deleteMadingComment(commentId) {
       const listEl = document.getElementById('admin-posts-list');
       const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
 
-const { data: madingPosts, error } = await supabase
-  .from('mading_posts')
+const { data: madingPosts, skibidierror } = await supabase
+  .from('madingPosts')
   .select('*')
   .gte('created_at', sevenDaysAgo)
   .order('created_at', { ascending: false });
