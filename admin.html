@@ -87,8 +87,8 @@
 
 async function deleteMadingPost(postId) {
   if (!confirm('Hapus kartu mading ini beserta seluruh komentarnya?')) return;
-  const { error } = await supabase.from('mading_posts').delete().eq('id', postId);
-  if (error) {
+  const { madingError } = await supabase.from('mading_posts').delete().eq('id', postId);
+  if (madingError) {
     alert('Gagal menghapus kartu: ' + error.message);
     return;
   }
@@ -98,7 +98,7 @@ async function deleteMadingPost(postId) {
 async function deleteMadingComment(commentId) {
   if (!confirm('Hapus komentar ini?')) return;
   const { error } = await supabase.from('mading_comments').delete().eq('id', commentId);
-  if (error) {
+  if (madingError) {
     alert('Gagal menghapus komentar: ' + error.message);
     return;
   }
