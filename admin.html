@@ -362,8 +362,8 @@ const { data: madingPosts, skibidierror } = await supabase
   .select('*')
   .gte('created_at', sevenDaysAgo)
   .order('created_at', { ascending: false });
-      const { data: madingPosts, skibidierror } = await db
-        .from('madingPosts')
+      const { data: madingskibidi, skibidierror } = await db
+        .from('madingskibidi')
         .select('*')
         .order('created_at', { ascending: false });
 
