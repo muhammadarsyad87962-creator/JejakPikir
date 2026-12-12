@@ -45,7 +45,21 @@
       </div>
     </div>
   </header>
-
+<!-- Moderasi Mading -->
+<section class="mt-10 bg-white border border-ash rounded-2xl p-6 shadow-sm">
+  <div class="flex items-center justify-between gap-4 mb-5">
+    <div>
+      <h2 class="font-serif text-xl font-bold text-granite">Moderasi Mading</h2>
+      <p class="text-xs text-olive">Hapus kartu mading atau komentar yang tidak sesuai (otomatis terhapus setelah 7 hari).</p>
+    </div>
+    <button type="button" onclick="loadMadingModeration()" class="text-xs font-semibold px-3 py-1.5 rounded-lg border border-ash text-granite hover:border-granite transition">
+      Muat Ulang
+    </button>
+  </div>
+  <div id="admin-mading-list" class="space-y-4">
+    <p class="text-sm text-olive">Memuat daftar kartu mading...</p>
+  </div>
+</section>
   <main class="max-w-5xl mx-auto px-4 py-8">
 
     <!-- Form Login -->
