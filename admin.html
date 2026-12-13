@@ -34,7 +34,7 @@
   if (!container) return;
 
   const { data: posts, error: madingError } = await supabase
-    .from('mading_posts')
+    .from('posts')
     .select('*, mading_comments(*)')
     .order('created_at', { ascending: false });
 
