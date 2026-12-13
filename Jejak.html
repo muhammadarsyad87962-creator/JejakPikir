@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23DC602E'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23F0F7F4' font-family='Georgia,serif' font-size='34' font-weight='bold'%3EJ%3C/text%3E%3C/svg%3E" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jejak Waktu — JejakPikir</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,600;6..72,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            serif: ['"Newsreader"', 'serif'],
+          },
+          colors: {
+            granite: '#3C493F',
+            olive: '#7E8D85',
+            ash: '#B3BFB8',
+            mint: '#F0F7F4',
+            paprika: '#DC602E',
+            paprikaDark: '#b84b1f',
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-mint text-granite min-h-screen flex flex-col antialiased">
+
+  <!-- Navbar -->
+  <header class="bg-white/95 backdrop-blur border-b border-ash/70 sticky top-0 z-10">
+    <div class="max-w-5xl mx-auto px-4 py-4 flex items-center justify-between gap-4">
+      <div>
+        <a href="./" class="font-serif text-2xl sm:text-3xl font-bold tracking-tight text-granite">JejakPikir</a>
+        <p class="text-xs text-olive">Arsip perjalanan pemikiran dari waktu ke waktu</p>
+      </div>
+      <nav class="flex items-center gap-2 sm:gap-2.5 flex-wrap justify-end">
+        <a href="./" class="text-sm font-semibold px-3.5 py-2 rounded-xl border border-ash bg-white text-granite hover:border-granite transition">
+          Beranda
+        </a>
+        <a href="./jejak.html" class="text-sm font-semibold px-3.5 py-2 rounded-xl bg-paprika text-white shadow-sm">
+          Jejak Waktu
+        </a>
+        <a href="./mading.html" class="text-sm font-semibold px-3.5 py-2 rounded-xl border border-ash bg-white text-granite hover:border-granite transition">
+          Mading
+        </a>
+        <a href="./admin.html" class="text-sm font-semibold px-3.5 py-2 rounded-xl bg-granite text-mint hover:bg-paprika transition shadow-sm">
+          Panel Admin
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Konten Utama -->
+  <main class="max-w-5xl mx-auto px-4 py-8 flex-1 w-full">
+
+    <!-- Header Jejak Waktu & Ringkasan -->
+    <section class="bg-white border border-ash/80 rounded-2xl p-5 sm:p-6 mb-6 shadow-sm">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-paprika">Lini Masa</span>
+          <h1 class="font-serif text-2xl sm:text-3xl font-bold text-granite mt-0.5">Jejak Waktu</h1>
+          <p class="text-sm text-olive mt-1">Menelusuri tulisan berdasarkan urutan waktu terbit agar perkembangan gagasan terlihat jelas.</p>
+        </div>
+        <div id="timeline-stats" class="flex flex-wrap gap-2 text-xs font-semibold">
+          <span class="px-3 py-1.5 rounded-xl bg-mint border border-ash/70 text-granite">Memuat statistik...</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Filter Kategori & Periode -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-8">
+      <div class="flex flex-wrap items-center gap-2" id="category-filters">
+        <button data-cat="Semua" class="cat-btn px-4 py-1.5 rounded-full text-sm font-semibold bg-paprika text-white shadow-sm">Semua</button>
+        <button data-cat="Cerita" class="cat-btn px-4 py-1.5 rounded-full text-sm font-medium bg-white border border-ash text-granite hover:border-granite transition">Cerita</button>
+        <button data-cat="Artikel" class="cat-btn px-4 py-1.5 rounded-full text-sm font-medium bg-white border border-ash text-granite hover:border-granite transition">Artikel</button>
+        <button data-cat="Prosedur" class="cat-btn px-4 py-1.5 rounded-full text-sm font-medium bg-white border border-ash text-granite hover:border-granite transition">Prosedur</button>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <label for="period-filter" class="text-xs font-semibold text-olive">Periode:</label>
+        <select id="period-filter" class="text-sm bg-white border border-ash rounded-xl px-3 py-1.5 text-granite focus:outline-none focus:border-granite">
+          <option value="Semua">Semua Waktu</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Wadah Lini Masa -->
+    <div id="timeline-container" class="space-y-10">
+      <p class="text-olive text-sm">Memuat jejak waktu...</p>
+    </div>
+  </main>
+
+  <!-- Modal Baca Lengkap -->
+  <div id="reader-modal" class="fixed inset-0 bg-granite/60 backdrop-blur-[2px] hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[86vh] overflow-y-auto p-6 sm:p-7 shadow-2xl border border-ash">
+      <div class="flex items-start justify-between gap-4 mb-4">
+        <div>
+          <span id="modal-cat" class="inline-block text-xs font-semibold px-2.5 py-1 rounded-md bg-mint text-granite mb-2"></span>
+          <h2 id="modal-title" class="font-serif text-2xl sm:text-3xl font-bold text-granite leading-snug"></h2>
+          <p id="modal-date" class="text-xs text-olive mt-1.5"></p>
+        </div>
+        <button id="close-modal" class="text-olive hover:text-granite text-2xl leading-none px-2 py-1 rounded-lg hover:bg-mint transition">&times;</button>
+      </div>
+      <img id="modal-cover" src="" alt="" class="w-full h-56 object-cover rounded-xl mb-5 hidden border border-ash/60" />
+      <div id="modal-content" class="text-granite/90 leading-relaxed"></div>
+    </div>
+  </div>
+
+  <footer class="bg-white border-t border-ash/70 py-6 text-center text-xs text-olive">
+    &copy; <span id="year"></span> JejakPikir. Dibangun dengan GitHub Pages & Supabase.
+  </footer>
+
+  <script>
+    const SUPABASE_URL = 'https://jawqyzqunvlxjchkcelm.supabase.co';
+    const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imphd3F5enF1bnZseGpjaGtjZWxtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4NzQwMDIsImV4cCI6MjExMjQ1MDAwMn0.O-ABfX20ZzvMO71Q7PiqKU20Kii-Zt99DyPxuqCwV0s';
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    let allPosts = [];
+    let activeCategory = 'Semua';
+    let activePeriod = 'Semua';
+
+    const timelineContainer = document.getElementById('timeline-container');
+    const periodSelect = document.getElementById('period-filter');
+    const modal = document.getElementById('reader-modal');
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function getPeriodKey(dateInput) {
+      const d = new Date(dateInput);
+      const year = d.getFullYear();
+      const month = String(d.getMonth() + 1).padStart(2, '0');
+      return `${year}-${month}`;
+    }
+
+    function getPeriodLabel(dateInput) {
+      return new Date(dateInput).toLocaleDateString('id-ID', {
+        month: 'long',
+        year: 'numeric'
+      });
+    }
+
+    function getPreviewText(post) {
+      if (post.excerpt) return post.excerpt;
+      if (post.category === 'Prosedur') {
+        try {
+          const parsed = JSON.parse(post.content);
+          if (parsed && parsed.type === 'procedure_steps') {
+            if (parsed.intro) return parsed.intro;
+            if (parsed.steps && parsed.steps.length) {
+              return `${parsed.steps.length} langkah panduan · ${parsed.steps[0].text}`;
+            }
+          }
+        } catch {}
+      }
+      const clean = String(post.content || '').replace(/\s+/g, ' ').trim();
+      return clean.length > 140 ? clean.slice(0, 140).trimEnd() + '...' : clean;
+    }
+
+    function renderStats(posts) {
+      const statsEl = document.getElementById('timeline-stats');
+      const total = posts.length;
+      const cerita = posts.filter(p => p.category === 'Cerita').length;
+      const artikel = posts.filter(p => p.category === 'Artikel').length;
+      const prosedur = posts.filter(p => p.category === 'Prosedur').length;
+
+      statsEl.innerHTML = `
+        <span class="px-3 py-1.5 rounded-xl bg-granite text-mint">${total} Tulisan</span>
+        <span class="px-3 py-1.5 rounded-xl bg-mint border border-ash/70 text-granite">${cerita} Cerita</span>
+        <span class="px-3 py-1.5 rounded-xl bg-mint border border-ash/70 text-granite">${artikel} Artikel</span>
+        <span class="px-3 py-1.5 rounded-xl bg-paprika/15 text-paprikaDark">${prosedur} Prosedur</span>
+      `;
+    }
+
+    function populatePeriodOptions(posts) {
+      const seen = new Map();
+      posts.forEach(p => {
+        const key = getPeriodKey(p.created_at);
+        if (!seen.has(key)) {
+          seen.set(key, getPeriodLabel(p.created_at));
+        }
+      });
+
+      periodSelect.innerHTML = `<option value="Semua">Semua Waktu</option>`;
+      seen.forEach((label, key) => {
+        const opt = document.createElement('option');
+        opt.value = key;
+        opt.textContent = label;
+        periodSelect.appendChild(opt);
+      });
+    }
+
+    async function loadTimelinePosts() {
+      const { data, error } = await db
+        .from('posts')
+        .select('*')
+        .eq('status', 'published')
+        .order('created_at', { ascending: false });
+
+      if (error) {
+        timelineContainer.innerHTML = `<p class="text-paprikaDark text-sm">Gagal memuat jejak waktu: ${error.message}</p>`;
+        return;
+      }
+
+      allPosts = data || [];
+      renderStats(allPosts);
+      populatePeriodOptions(allPosts);
+      renderTimeline();
+    }
+
+    function renderTimeline() {
+      const filtered = allPosts.filter(post => {
+        const matchCat = activeCategory === 'Semua' || post.category === activeCategory;
+        const matchPeriod = activePeriod === 'Semua' || getPeriodKey(post.created_at) === activePeriod;
+        return matchCat && matchPeriod;
+      });
+
+      if (filtered.length === 0) {
+        timelineContainer.innerHTML = `<p class="text-olive text-sm">Belum ada jejak tulisan yang cocok dengan filter ini.</p>`;
+        return;
+      }
+
+      const groups = new Map();
+      filtered.forEach(post => {
+        const key = getPeriodKey(post.created_at);
+        if (!groups.has(key)) {
+          groups.set(key, {
+            label: getPeriodLabel(post.created_at),
+            items: []
+          });
+        }
+        groups.get(key).items.push(post);
+      });
+
+      let html = '';
+      groups.forEach(group => {
+        const itemsHtml = group.items.map(post => {
+          const dayLabel = new Date(post.created_at).toLocaleDateString('id-ID', {
+            day: 'numeric',
+            month: 'short',
+            year: 'numeric'
+          });
+          const badgeStyle = post.category === 'Prosedur'
+            ? 'bg-paprika/15 text-paprikaDark'
+            : post.category === 'Artikel'
+              ? 'bg-granite/15 text-granite'
+              : 'bg-mint text-granite';
+
+          return `
+            <li class="relative pl-8 pb-7 last:pb-0 border-l-2 border-ash ml-2">
+              <span class="absolute -left-[7px] top-2 w-3 h-3 rounded-full bg-paprika ring-4 ring-mint"></span>
+              <article class="bg-white border border-ash/80 rounded-2xl p-5 hover:border-granite hover:shadow-sm transition">
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-olive mb-2">
+                  <span class="font-semibold px-2.5 py-0.5 rounded-md ${badgeStyle}">${escapeHtml(post.category)}</span>
+                  <time datetime="${escapeHtml(post.created_at)}">${dayLabel}</time>
+                </div>
+                <h3 class="font-serif text-xl font-bold text-granite leading-snug">${escapeHtml(post.title)}</h3>
+                <p class="text-sm text-granite/80 mt-1.5 leading-relaxed">${escapeHtml(getPreviewText(post))}</p>
+                <button onclick="openPost(${post.id})" class="mt-3.5 text-sm font-semibold text-paprika hover:text-paprikaDark hover:underline transition">
+                  ${post.category === 'Prosedur' ? 'Lihat langkah-langkah' : 'Baca selengkapnya'} &rarr;
+                </button>
+              </article>
+            </li>
+          `;
+        }).join('');
+
+        html += `
+          <section>
+            <div class="flex items-center gap-3 mb-4">
+              <h2 class="font-serif text-xl sm:text-2xl font-bold text-granite">${escapeHtml(group.label)}</h2>
+              <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-white border border-ash/80 text-olive">
+                ${group.items.length} tulisan
+              </span>
+            </div>
+            <ol>${itemsHtml}</ol>
+          </section>
+        `;
+      });
+
+      timelineContainer.innerHTML = html;
+    }
+
+    function openPost(id) {
+      const post = allPosts.find(p => p.id === id);
+      if (!post) return;
+      document.getElementById('modal-cat').textContent = post.category;
+      document.getElementById('modal-title').textContent = post.title;
+      document.getElementById('modal-date').textContent = new Date(post.created_at).toLocaleDateString('id-ID', {
+        day: 'numeric', month: 'long', year: 'numeric'
+      });
+
+      const cover = document.getElementById('modal-cover');
+      if (post.cover_url) {
+        cover.src = post.cover_url;
+        cover.classList.remove('hidden');
+      } else {
+        cover.classList.add('hidden');
+      }
+
+      const contentEl = document.getElementById('modal-content');
+
+      if (post.category === 'Prosedur') {
+        try {
+          const parsed = JSON.parse(post.content);
+          if (parsed && parsed.type === 'procedure_steps') {
+            const introHtml = parsed.intro
+              ? `<p class="text-sm text-granite bg-mint border border-ash/70 rounded-xl p-4 mb-5 whitespace-pre-line">${escapeHtml(parsed.intro)}</p>`
+              : '';
+
+            const stepsHtml = (parsed.steps || []).map((step, index) => `
+              <li class="relative pl-10 pb-6 last:pb-0 border-l-2 border-ash ml-3.5">
+                <span class="absolute -left-[15px] top-0 w-7 h-7 rounded-full bg-paprika text-white text-xs font-bold flex items-center justify-center shadow-sm">
+                  ${index + 1}
+                </span>
+                <div class="bg-mint/70 border border-ash/70 rounded-xl p-4">
+                  <p class="text-granite whitespace-pre-line">${escapeHtml(step.text)}</p>
+                  ${step.image ? `<img src="${escapeHtml(step.image)}" alt="Langkah ${index + 1}" class="mt-3 w-full max-h-72 object-cover rounded-lg border border-ash/70" />` : ''}
+                </div>
+              </li>
+            `).join('');
+
+            contentEl.innerHTML = `${introHtml}<ol class="mt-2">${stepsHtml}</ol>`;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            return;
+          }
+        } catch {}
+      }
+
+      contentEl.innerHTML = `<div class="whitespace-pre-line">${escapeHtml(post.content)}</div>`;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    document.getElementById('close-modal').addEventListener('click', () => {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    });
+
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    });
+
+    document.querySelectorAll('.cat-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeCategory = btn.dataset.cat;
+        document.querySelectorAll('.cat-btn').forEach(b => {
+          b.className = 'cat-btn px-4 py-1.5 rounded-full text-sm font-medium bg-white border border-ash text-granite hover:border-granite transition';
+        });
+        btn.className = 'cat-btn px-4 py-1.5 rounded-full text-sm font-semibold bg-paprika text-white shadow-sm';
+        renderTimeline();
+      });
+    });
+
+    periodSelect.addEventListener('change', (e) => {
+      activePeriod = e.target.value;
+      renderTimeline();
+    });
+
+    loadTimelinePosts();
+  </script>
+</body>
+</html>
