@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="id">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23DC602E'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23F0F7F4' font-family='Georgia,serif' font-size='34' font-weight='bold'%3EJ%3C/text%3E%3C/svg%3E" />
+<head>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23DC602E'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23F0F7F4' font-family='Georgia,serif' font-size='34' font-weight='bold'%3EJ%3C/text%3E%3C/svg%3E" />
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>JejakPikir — Cerita, Artikel & Prosedur</title>
@@ -40,20 +41,37 @@
         <p class="text-xs text-olive">Portal tulisan pribadi: cerita, artikel, dan prosedur</p>
       </div>
       <div class="flex items-center gap-2.5">
-  <a href="./mading.html" class="text-sm font-semibold px-3.5 py-2 rounded-xl border border-ash bg-white text-granite hover:border-granite transition">
-    Mading
-  </a>
-  <a href="./admin.html" class="text-sm font-semibold px-3.5 py-2 rounded-xl bg-granite text-mint hover:bg-paprika transition shadow-sm">
-    Panel Admin
-  </a>
-</div>
-        Panel Admin
-      </a>
+        <a href="./mading.html" class="text-sm font-semibold px-3.5 py-2 rounded-xl border border-ash bg-white text-granite hover:border-granite transition">
+          Mading
+        </a>
+        <a href="./admin.html" class="text-sm font-semibold px-3.5 py-2 rounded-xl bg-granite text-mint hover:bg-paprika transition shadow-sm">
+          Panel Admin
+        </a>
+      </div>
     </div>
   </header>
 
-  <!-- Filter Kategori -->
+  <!-- Konten Utama -->
   <main class="max-w-5xl mx-auto px-4 py-8 flex-1 w-full">
+
+    <!-- Kata Hari Ini -->
+    <section aria-label="Kata Hari Ini" class="bg-white border border-ash/80 rounded-2xl p-5 sm:p-6 mb-8 shadow-sm border-l-4 border-l-paprika">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-paprika">Kata Hari Ini</span>
+        <span id="qotd-date" class="text-xs text-olive"></span>
+      </div>
+      <blockquote id="qotd-text" class="font-serif italic text-lg sm:text-xl text-granite leading-relaxed">
+        "Setiap pikiran meninggalkan jejak. Setiap tulisan menyimpan makna."
+      </blockquote>
+      <div class="mt-3 flex flex-wrap items-center justify-between gap-3 text-xs text-olive">
+        <span id="qotd-source">JejakPikir</span>
+        <button id="qotd-read-btn" type="button" class="hidden font-semibold text-paprika hover:text-paprikaDark hover:underline transition">
+          Baca tulisan lengkapnya &rarr;
+        </button>
+      </div>
+    </section>
+
+    <!-- Filter Kategori -->
     <div class="flex flex-wrap items-center gap-2 mb-8" id="category-filters">
       <button data-cat="Semua" class="cat-btn px-4 py-1.5 rounded-full text-sm font-semibold bg-paprika text-white shadow-sm">Semua</button>
       <button data-cat="Cerita" class="cat-btn px-4 py-1.5 rounded-full text-sm font-medium bg-white border border-ash text-granite hover:border-granite transition">Cerita</button>
@@ -90,12 +108,19 @@
   <script>
     const SUPABASE_URL = 'https://jawqyzqunvlxjchkcelm.supabase.co';
     const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imphd3F5enF1bnZseGpjaGtjZWxtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4NzQwMDIsImV4cCI6MjExMjQ1MDAwMn0.O-ABfX20ZzvMO71Q7PiqKU20Kii-Zt99DyPxuqCwV0s';
-    const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     document.getElementById('year').textContent = new Date().getFullYear();
 
+    const FALLBACK_QUOTES = [
+      { text: 'Setiap pikiran meninggalkan jejak. Setiap tulisan menyimpan makna.', source: 'JejakPikir' },
+      { text: 'Menulis bukan sekadar merangkai kata, melainkan cara merapikan apa yang sedang berisik di kepala.', source: 'Catatan Redaksi' },
+      { text: 'Langkah kecil yang dicatat rapi hari ini bisa menjadi peta bagi perjalanan esok hari.', source: 'JejakPikir' }
+    ];
+
     let allPosts = [];
     let activeCategory = 'Semua';
+    let qotdPostId = null;
 
     const grid = document.getElementById('posts-grid');
     const modal = document.getElementById('reader-modal');
@@ -107,6 +132,69 @@
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;');
     }
+
+    function getDayIndex() {
+      const now = new Date();
+      const localDayNumber = Math.floor(
+        Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000
+      );
+      return localDayNumber;
+    }
+
+    function extractQuoteFromPost(post) {
+      if (post.excerpt && post.excerpt.trim()) {
+        return post.excerpt.trim();
+      }
+      if (post.category === 'Prosedur') {
+        try {
+          const parsed = JSON.parse(post.content);
+          if (parsed && parsed.type === 'procedure_steps') {
+            if (parsed.intro && parsed.intro.trim()) return parsed.intro.trim();
+            if (parsed.steps && parsed.steps.length) return parsed.steps[0].text.trim();
+          }
+        } catch {}
+      }
+      const clean = String(post.content || '').replace(/\s+/g, ' ').trim();
+      if (!clean) return '';
+      return clean.length > 160 ? clean.slice(0, 157).trimEnd() + '...' : clean;
+    }
+
+    function renderKataHariIni(posts) {
+      const dateEl = document.getElementById('qotd-date');
+      const textEl = document.getElementById('qotd-text');
+      const sourceEl = document.getElementById('qotd-source');
+      const readBtn = document.getElementById('qotd-read-btn');
+
+      const now = new Date();
+      dateEl.textContent = now.toLocaleDateString('id-ID', {
+        weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+      });
+
+      const dayIdx = getDayIndex();
+      const candidates = (posts || [])
+        .map(p => ({ post: p, quote: extractQuoteFromPost(p) }))
+        .filter(item => item.quote.length > 0);
+
+      if (candidates.length > 0) {
+        const picked = candidates[Math.abs(dayIdx) % candidates.length];
+        textEl.textContent = `"${picked.quote}"`;
+        sourceEl.textContent = `Dari ${picked.post.category}: ${picked.post.title}`;
+        qotdPostId = picked.post.id;
+        readBtn.classList.remove('hidden');
+      } else {
+        const fallback = FALLBACK_QUOTES[Math.abs(dayIdx) % FALLBACK_QUOTES.length];
+        textEl.textContent = `"${fallback.text}"`;
+        sourceEl.textContent = fallback.source;
+        qotdPostId = null;
+        readBtn.classList.add('hidden');
+      }
+    }
+
+    document.getElementById('qotd-read-btn').addEventListener('click', () => {
+      if (qotdPostId !== null) {
+        openPost(qotdPostId);
+      }
+    });
 
     function getPreviewText(post) {
       if (post.excerpt) return post.excerpt;
@@ -132,11 +220,13 @@
         .order('created_at', { ascending: false });
 
       if (error) {
+        renderKataHariIni([]);
         grid.innerHTML = `<p class="text-paprikaDark col-span-full">Gagal memuat tulisan: ${error.message}</p>`;
         return;
       }
 
       allPosts = data || [];
+      renderKataHariIni(allPosts);
       renderPosts();
     }
 
@@ -254,6 +344,7 @@
       });
     });
 
+    renderKataHariIni([]);
     loadPosts();
   </script>
 </body>
